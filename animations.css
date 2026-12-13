@@ -1,0 +1,164 @@
+/* ==========================================================================
+   ETEZ SHALE — animations.css
+   Всё, что движется. Скрытые состояния только под .js,
+   поэтому без JavaScript сайт полностью виден.
+
+   Контракт со script.js (шаг 3):
+   • body.is-loaded            — после загрузки (запускает интро)
+   • .reveal / [data-split] / .stage__head + класс .is-in — при входе в экран
+   • [data-split] → слова: <span class="w"><span class="w__i" style="--i:N">слово</span></span>
+   • --p (0..1) на :root, .climb, .climbbar — прогресс подъёма
+   • --gy (px) на .ghost, --hy (px) на .hero__house — параллакс
+   • .calc__total.is-bump      — при пересчёте суммы
+   • .sheet.is-open            — меню
+   ========================================================================== */
+
+:root { --e-out: cubic-bezier(.16, 1, .3, 1); }
+
+/* ---------- 1. Зерно ---------- */
+.grain { animation: grain .9s steps(1) infinite; }
+@keyframes grain {
+  0% { translate: 0 0; } 10% { translate: -3% 2%; } 20% { translate: 2% -3%; } 30% { translate: -2% 4%; }
+  40% { translate: 4% 1%; } 50% { translate: -4% -2%; } 60% { translate: 1% 3%; } 70% { translate: 3% -4%; }
+  80% { translate: -1% -1%; } 90% { translate: 2% 2%; } 100% { translate: 0 0; }
+}
+
+/* ---------- 2. Интро: панель, шкала, горы, логотип ---------- */
+.js .topbar { translate: 0 -100%; transition: translate 1s var(--e-out) .1s; }
+.js body.is-loaded .topbar { translate: 0 0; }
+
+.js .climb { opacity: 0; transition: opacity 1s .9s; }
+.js body.is-loaded .climb { opacity: 1; }
+
+.js .climbbar { translate: 0 150%; transition: translate .9s var(--e-out) 1.1s; }
+.js body.is-loaded .climbbar { translate: 0 0; }
+
+.js .peaks { opacity: 0; transition: opacity 2.2s ease .3s; }
+.js body.is-loaded .peaks { opacity: 1; }
+
+/* Логотип «рисуется» */
+.js .logo__roof, .js .logo__inner, .js .logo__line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.5s var(--e-out); }
+.js .logo__roof  { transition-delay: .2s; }
+.js .logo__inner { transition-delay: .5s; }
+.js .logo__line  { transition-delay: .8s; }
+.js body.is-loaded .logo__roof, .js body.is-loaded .logo__inner, .js body.is-loaded .logo__line { stroke-dashoffset: 0; }
+
+.logo__spark { transform-box: fill-box; transform-origin: center; animation: twinkle 3.2s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.6; opacity: .6; } }
+
+/* ---------- 3. Hero ---------- */
+.js .line { overflow: hidden; padding-top: .12em; margin-top: -.12em; padding-inline: .06em; margin-inline: -.06em; }
+.js .line > span { transform: translateY(108%); transition: transform 1.3s var(--e-out); }
+.js .line:nth-child(1) > span { transition-delay: .25s; }
+.js .line:nth-child(2) > span { transition-delay: .4s; }
+.js body.is-loaded .line > span { transform: none; }
+
+.js .hero > :not(.hero__title) {
+  opacity: 0; translate: 0 26px;
+  transition: opacity 1s var(--e-out) calc(.6s + var(--n, 0) * .12s), translate 1.1s var(--e-out) calc(.6s + var(--n, 0) * .12s);
+}
+.hero > :nth-child(1) { --n: 0; }
+.hero > :nth-child(3) { --n: 1; }
+.hero > :nth-child(4) { --n: 2; }
+.hero > :nth-child(5) { --n: 3; }
+.hero > :nth-child(6) { --n: 4; }
+.js body.is-loaded .hero > :not(.hero__title) { opacity: 1; translate: 0 0; }
+
+/* домик из линий: «светодиод» зажигается последним */
+.hero__house { translate: 0 calc(var(--hy, 0) * 1px); }
+.js .hh { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.6s var(--e-out); }
+.js .hh--base { transition-delay: .1s; transition-duration: 1.6s; }
+.js .hh--far  { transition-delay: .2s; transition-duration: 3.2s; }
+.js .hh--roof { transition-delay: .5s; }
+.js .hh--in   { transition-delay: 1s; }
+.js .hh--led  { transition-delay: 1.5s; transition-duration: 3s; }
+.js body.is-loaded .hh { stroke-dashoffset: 0; }
+.js body.is-loaded .hh--led { animation: breathe 4.5s ease-in-out 4.5s infinite; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+.hh__star { transform-box: fill-box; transform-origin: center; }
+.js .hh__star { scale: 0; transition: scale .8s var(--e-out) 3.8s; }
+.js body.is-loaded .hh__star { scale: 1; animation: twinkle 3s ease-in-out 4.6s infinite; }
+
+.hero__scroll span { transform-origin: top; animation: scrollline 2.4s var(--e-out) infinite; }
+@keyframes scrollline { 0% { scale: 1 0; opacity: 1; } 60% { scale: 1 1; opacity: 1; } 100% { scale: 1 1; opacity: 0; } }
+
+.btn--glow { animation: glowpulse 3.8s ease-in-out infinite; }
+@keyframes glowpulse {
+  0%, 100% { box-shadow: 0 10px 40px -10px rgba(255, 154, 60, .55); }
+  50%      { box-shadow: 0 14px 56px -8px rgba(255, 154, 60, .85); }
+}
+
+/* ---------- 4. Reveal при скролле ---------- */
+.js .reveal {
+  opacity: 0; transform: translateY(36px);
+  transition: opacity .9s var(--e-out) var(--d, 0s), transform 1s var(--e-out) var(--d, 0s), translate .4s var(--e-out), border-color .3s, background .3s;
+}
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+.duo > .reveal:nth-child(2), .prices > .reveal:nth-child(2), .terms > .reveal:nth-child(2) { --d: .12s; }
+.terms > .reveal:nth-child(3) { --d: .24s; }
+
+/* цифры-призраки */
+.ghost { translate: 0 calc(var(--gy, 0) * 1px); }
+.js .ghost { opacity: 0; transition: opacity 1.6s var(--e-out); }
+.js .ghost.is-in, .js .stage.is-seen .ghost { opacity: 1; }
+
+/* заголовки по словам */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .05em .14em; margin: -.08em -.05em -.14em; }
+.w__i { display: inline-block; }
+.js [data-split] .w__i { transform: translateY(115%) rotate(4deg); transform-origin: left bottom; transition: transform 1.1s var(--e-out) calc(var(--i, 0) * 70ms); }
+.js [data-split].is-in .w__i { transform: none; }
+
+/* подпись раздела */
+.js .tag::before { transform-origin: left; scale: 0 1; transition: scale 1s var(--e-out); }
+.js .stage__head.is-in .tag::before, .js .tag.is-in::before { scale: 1 1; }
+
+/* ---------- 5. Калькулятор ---------- */
+.calc__total { display: inline-block; transform-origin: left center; }
+.calc__total.is-bump { animation: bump .45s var(--e-out); }
+@keyframes bump { 40% { scale: 1.07; text-shadow: 0 0 30px rgba(255, 196, 107, .6); } 100% { scale: 1; } }
+
+/* ---------- 6. Меню (мобильное) ---------- */
+.sheet__list li { opacity: 0; translate: 0 30px; transition: opacity .3s, translate .3s; }
+.sheet.is-open .sheet__list li { opacity: 1; translate: 0 0; transition: opacity .7s var(--e-out) calc(.25s + var(--i, 0) * 60ms), translate .8s var(--e-out) calc(.25s + var(--i, 0) * 60ms); }
+.sheet__list li:nth-child(2) { --i: 1; } .sheet__list li:nth-child(3) { --i: 2; } .sheet__list li:nth-child(4) { --i: 3; }
+.sheet__list li:nth-child(5) { --i: 4; } .sheet__list li:nth-child(6) { --i: 5; } .sheet__list li:nth-child(7) { --i: 6; }
+
+.request__status:not(:empty) { animation: panelin .5s var(--e-out); }
+@keyframes panelin { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+
+/* маркер подъёма слегка пульсирует */
+.climb__peak { animation: peakglow 3s ease-in-out infinite; }
+@keyframes peakglow { 0%, 100% { filter: drop-shadow(0 0 6px var(--led)); } 50% { filter: drop-shadow(0 0 14px var(--led)); } }
+
+/* ---------- 7. Hover (только для устройств с мышью) ---------- */
+@media (hover: hover) {
+  .feature.is-in:hover, .pcard.is-in:hover, .terms li.is-in:hover { translate: 0 -6px; }
+  .feature:hover, .pcard:hover { border-color: rgba(255, 196, 107, .35); }
+  .feature::after { transition: opacity .6s, scale .8s var(--e-out); }
+  .feature:hover::after { opacity: .4; scale: 1.2; }
+  .tags li { transition: border-color .3s, color .3s, background .3s; }
+  .tags li:hover { border-color: var(--led); color: var(--ink); background: rgba(255, 196, 107, .08); }
+  .checks li { transition: color .3s, translate .4s var(--e-out); }
+  .checks li:hover { color: var(--ink); translate: 4px 0; }
+  .brand:hover .logo__line { animation: wave 1.2s ease-in-out infinite alternate; }
+  .brand:hover .logo__spark { animation-duration: 1s; }
+}
+@keyframes wave { to { translate: 3px 0; } }
+
+/* ---------- 8. Меньше движения на телефонах ---------- */
+@media (max-width: 600px) {
+  .js .reveal { transform: translateY(24px); }
+  .grain { animation: none; }
+}
+
+/* ---------- 9. prefers-reduced-motion: всё сразу на месте ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .grain, .btn--glow, .logo__spark, .hero__scroll span, .hh--led, .hh__star, .climb__peak { animation: none !important; }
+  .js .topbar, .js .climb, .js .climbbar, .js .peaks, .js .hero > :not(.hero__title), .js .reveal, .js .ghost,
+  .js .line > span, .js [data-split] .w__i { opacity: 1 !important; transform: none !important; translate: 0 0 !important; scale: 1 !important; }
+  .js .hh, .js .logo__roof, .js .logo__inner, .js .logo__line { stroke-dashoffset: 0 !important; }
+  .js .tag::before { scale: 1 1 !important; }
+  .ghost, .hero__house, .peak { translate: 0 0 !important; }
+}

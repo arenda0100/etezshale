@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Etez Shale — шале с видом на горы, Верхний Чегем</title>
+  <meta name="description" content="Etez Shale: шале в Верхнем Чегеме для спокойного отдыха. Панорамный вид на сосновый лес и горы, мангальная зона, конные прогулки и джиппинг.">
+  <meta name="theme-color" content="#070b12">
+  <!-- МАКЕТ: на время согласования закрыто от поисковиков. Перед запуском удалить эту строку -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Etez Shale — шале с видом на горы">
+  <meta property="og:description" content="Шале в Верхнем Чегеме: панорамный вид на сосновый лес и горы, мангальная зона, конные прогулки и джиппинг.">
+  <meta property="og:locale" content="ru_RU">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b12'/%3E%3Cpath d='M10 52 32 12 54 52' fill='none' stroke='%23ffc46b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@300..800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="animations.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+
+  <!-- ===== Фон: небо, горы (параллакс), Canvas-сцена, зерно, курсор ===== -->
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="peaks" aria-hidden="true">
+    <svg class="peak peak--far"  viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V260l120-70 90 60 140-130 110 110 100-60 150 150 130-90 120 80 140-120 150 130 100-70 90 60V420z"/></svg>
+    <svg class="peak peak--mid"  viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V300l160-110 120 90 130-120 140 140 180-150 150 130 140-80 130 110 130-90 160 60V420z"/></svg>
+    <svg class="peak peak--near" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V340l200-90 140 70 160-110 170 120 150-60 180 90 170-70 110 60 160-40V420z"/></svg>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span></div>
+
+  <!-- ===== Верхняя панель ===== -->
+  <header class="topbar">
+    <a class="brand" href="#start" aria-label="Etez Shale — в начало">
+      <svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="logo__roof" d="M8 54 32 10l24 44" pathLength="1"/>
+        <path class="logo__inner" d="M20 54 32 31l12 23" pathLength="1"/>
+        <path class="logo__line" d="M4 54h56" pathLength="1"/>
+        <circle class="logo__spark" cx="32" cy="10" r="2.8" fill="var(--led)" stroke="none"/>
+      </svg>
+      <span class="brand__text"><b>etez</b><small>shale</small></span>
+    </a>
+    <div class="topbar__right">
+      <a class="btn btn--small btn--ghost" href="https://wa.me/79386914447" data-wa="Здравствуйте! Хочу узнать про шале Etez Shale." target="_blank" rel="noopener" data-magnetic>WhatsApp</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Открыть меню"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <!-- ===== Подъём (десктоп): вертикальная шкала ===== -->
+  <nav class="climb" aria-label="Подъём по сайту">
+    <ol class="climb__list">
+      <li><a href="#start"  data-n="01"><span class="climb__dot"></span><span class="climb__num">01</span><span class="climb__name">Старт</span></a></li>
+      <li><a href="#view"   data-n="02"><span class="climb__dot"></span><span class="climb__num">02</span><span class="climb__name">Вид</span></a></li>
+      <li><a href="#house"  data-n="03"><span class="climb__dot"></span><span class="climb__num">03</span><span class="climb__name">Шале</span></a></li>
+      <li><a href="#routes" data-n="04"><span class="climb__dot"></span><span class="climb__num">04</span><span class="climb__name">Маршруты</span></a></li>
+      <li><a href="#prices" data-n="05"><span class="climb__dot"></span><span class="climb__num">05</span><span class="climb__name">Цены</span></a></li>
+      <li><a href="#rules"  data-n="06"><span class="climb__dot"></span><span class="climb__num">06</span><span class="climb__name">Правила</span></a></li>
+      <li><a href="#top"    data-n="07"><span class="climb__dot"></span><span class="climb__num">07</span><span class="climb__name">Вершина</span></a></li>
+      <span class="climb__line" aria-hidden="true"><i class="climb__fill"></i></span>
+      <span class="climb__peak" aria-hidden="true"></span>
+    </ol>
+  </nav>
+
+  <!-- Подъём (телефон): нижняя панель -->
+  <div class="climbbar" aria-hidden="true">
+    <span class="climbbar__label">ПОДЪЁМ <b data-climb>0</b>%</span>
+    <span class="climbbar__track"><i></i></span>
+    <a class="climbbar__cta" href="#top">Связь</a>
+  </div>
+
+  <!-- Полноэкранное меню -->
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <nav aria-label="Меню">
+      <ol class="sheet__list">
+        <li><a href="#start"><small>01</small>Старт</a></li>
+        <li><a href="#view"><small>02</small>Вид</a></li>
+        <li><a href="#house"><small>03</small>Шале</a></li>
+        <li><a href="#routes"><small>04</small>Маршруты</a></li>
+        <li><a href="#prices"><small>05</small>Цены</a></li>
+        <li><a href="#rules"><small>06</small>Правила</a></li>
+        <li><a href="#top"><small>07</small>Вершина</a></li>
+      </ol>
+    </nav>
+    <p class="sheet__foot">Instagram <a href="https://www.instagram.com/etez_shale/" target="_blank" rel="noopener">@etez_shale</a></p>
+  </div>
+
+  <main id="main">
+
+    <!-- ================= 01 · СТАРТ ================= -->
+           <section class="stage stage--hero" id="start" data-n="01" aria-labelledby="hero-title">
+      <video class="hero__video" src="media/hero.mp4" poster="media/hero-poster.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      <svg class="hero__house" viewBox="0 0 600 520" fill="none" aria-hidden="true">
+        <path class="hh hh--far"  d="M0 430 90 330 150 380 250 250 330 360 400 300 480 380 540 340 600 400" pathLength="1"/>
+        <path class="hh hh--roof" d="M150 500 300 120 450 500" pathLength="1"/>
+        <path class="hh hh--in"   d="M200 500 300 270 400 500M300 270v230M250 390h100" pathLength="1"/>
+        <path class="hh hh--led"  d="M150 500 300 120 450 500" pathLength="1"/>
+        <path class="hh hh--base" d="M0 500h600" pathLength="1"/>
+        <circle class="hh__star" cx="300" cy="120" r="5" fill="var(--led)"/>
+      </svg>
+
+      <div class="wrap hero">
+        <p class="eyebrow">Шале · Верхний Чегем</p>
+        <h1 class="hero__title" id="hero-title">
+          <span class="line"><span>Дом, откуда</span></span>
+          <span class="line"><span>видно <em>горы</em></span></span>
+        </h1>
+        <p class="hero__lead">Etez Shale: шале для спокойного отдыха с панорамным видом на сосновый лес и горы. Мангальная зона, конные прогулки и джиппинг рядом.</p>
+
+        <div class="hero__cta">
+          <a class="btn btn--glow" href="#prices" data-magnetic><span>Цены и калькулятор</span></a>
+          <a class="btn btn--ghost" href="https://wa.me/79386914447" data-wa="Здравствуйте! Хочу забронировать шале Etez Shale." target="_blank" rel="noopener" data-magnetic><span>Написать в WhatsApp</span></a>
+        </div>
+
+        <ul class="hero__facts">
+          <li><b>12 000 ₽</b> сутки</li>
+          <li><b>10 000 ₽</b> сутки от двух суток</li>
+          <li><b>50%</b> предоплата</li>
+        </ul>
+
+        <p class="hero__scroll"><span></span>Листайте вниз. Дом на вершине</p>
+      </div>
+    </section>
+
+    <!-- ================= 02 · ВИД ================= -->
+    <section class="stage" id="view" data-n="02" aria-labelledby="view-title">
+      <span class="ghost" aria-hidden="true">02</span>
+      <div class="wrap">
+        <header class="stage__head">
+          <p class="tag"><span>02</span> Вид</p>
+          <h2 class="h2" id="view-title" data-split>Сосны, горы и <em>тишина</em></h2>
+        </header>
+
+        <div class="split">
+          <div class="split__text">
+            <p class="lead reveal">Панорамные окна смотрят на сосновый лес и горы. Утром можно выйти на террасу с кофе, вечером развести огонь в мангальной зоне.</p>
+            <p class="reveal">Шале создано для спокойного отдыха: здесь не торопят и не шумят, а подсветка по контуру крыши ночью превращает дом в светящийся силуэт на фоне гор.</p>
+          </div>
+          <ul class="facts reveal">
+            <li><b>A-frame</b><span>треугольный силуэт с подсветкой</span></li>
+            <li><b>горы</b><span>панорамный вид из окон</span></li>
+            <li><b>сосны</b><span>хвойный лес рядом</span></li>
+            <li><b>мангал</b><span>своя мангальная зона</span></li>
+          </ul>
+        </div>
+
+        <!-- Слоты под фото/видео: заменим на <img>/<video> -->
+        <div class="strip reveal" aria-label="Галерея: вид">
+          <figure class="ph ph--tri" data-slot="view-1"><figcaption>Фото: вид на горы</figcaption></figure>
+          <figure class="ph ph--tri" data-slot="view-2"><figcaption>Фото: дом вечером</figcaption></figure>
+          <figure class="ph ph--tri" data-slot="view-3"><figcaption>Фото: сосны и лес</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 · ШАЛЕ ================= -->
+    <section class="stage" id="house" data-n="03" aria-labelledby="house-title">
+      <span class="ghost" aria-hidden="true">03</span>
+      <div class="wrap">
+        <header class="stage__head">
+          <p class="tag"><span>03</span> Шале</p>
+          <h2 class="h2" id="house-title" data-split>Дом на <em>вершине</em> склона</h2>
+        </header>
+
+        <div class="duo">
+          <article class="feature feature--fire reveal">
+            <p class="feature__idx">01 / интерьер</p>
+            <h3 class="h3">Внутри</h3>
+            <p>Тёплое дерево и большие окна. Подробное описание комнат и оснащения добавим, когда владелец пришлёт список.</p>
+            <!-- TODO: количество гостей, спальные места, кухня, Wi-Fi, отопление, санузел, время заезда и выезда -->
+            <figure class="ph" data-slot="house-interior"><figcaption>Фото: интерьер</figcaption></figure>
+          </article>
+
+          <article class="feature feature--water reveal">
+            <p class="feature__idx">02 / двор</p>
+            <h3 class="h3">Мангальная зона и терраса</h3>
+            <p>Вечер у огня и вид на горы. Мангальная зона входит в стоимость проживания.</p>
+            <ul class="tags"><li>мангальная зона</li><li>панорамный вид</li><li>спокойный отдых</li></ul>
+            <figure class="ph" data-slot="house-yard"><figcaption>Фото / видео: мангальная зона вечером</figcaption></figure>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 · МАРШРУТЫ ================= -->
+    <section class="stage" id="routes" data-n="04" aria-labelledby="routes-title">
+      <span class="ghost" aria-hidden="true">04</span>
+      <div class="wrap">
+        <header class="stage__head">
+          <p class="tag"><span>04</span> Маршруты</p>
+          <h2 class="h2" id="routes-title" data-split>Горы можно не только <em>смотреть</em></h2>
+        </header>
+
+        <div class="duo">
+          <article class="feature feature--fire reveal">
+            <p class="feature__idx">маршрут 01</p>
+            <h3 class="h3">Конные прогулки</h3>
+            <p>Прогулки верхом среди гор. Стоимость, длительность и маршруты уточняйте в WhatsApp.</p>
+            <figure class="ph" data-slot="ride-horse"><figcaption>Фото / видео: конная прогулка</figcaption></figure>
+            <a class="btn btn--ghost" href="https://wa.me/79386914447" data-wa="Здравствуйте! Хочу узнать про конные прогулки." target="_blank" rel="noopener" data-magnetic><span>Узнать условия</span></a>
+          </article>
+
+          <article class="feature feature--water reveal">
+            <p class="feature__idx">маршрут 02</p>
+            <h3 class="h3">Джиппинг</h3>
+            <p>Поездки на внедорожнике по горным дорогам. Стоимость и длительность уточняйте в WhatsApp.</p>
+            <figure class="ph" data-slot="ride-jeep"><figcaption>Фото / видео: джиппинг</figcaption></figure>
+            <a class="btn btn--ghost" href="https://wa.me/79386914447" data-wa="Здравствуйте! Хочу узнать про джиппинг." target="_blank" rel="noopener" data-magnetic><span>Узнать условия</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 · ЦЕНЫ ================= -->
+    <section class="stage" id="prices" data-n="05" aria-labelledby="prices-title">
+      <span class="ghost" aria-hidden="true">05</span>
+      <div class="wrap">
+        <header class="stage__head">
+          <p class="tag"><span>05</span> Цены</p>
+          <h2 class="h2" id="prices-title" data-split>Чем дольше, <em>тем выгоднее</em></h2>
+        </header>
+
+        <div class="prices">
+          <article class="pcard reveal">
+            <h3 class="pcard__title">Одни сутки</h3>
+            <p class="pcard__big">12 000 <small>₽</small></p>
+            <p class="pcard__note">за сутки проживания</p>
+          </article>
+          <article class="pcard pcard--accent reveal">
+            <h3 class="pcard__title">От двух суток</h3>
+            <p class="pcard__big">10 000 <small>₽</small></p>
+            <p class="pcard__note">за каждые сутки, действует скидка</p>
+          </article>
+        </div>
+
+        <!-- Калькулятор -->
+        <form class="calc reveal" data-calc aria-labelledby="calc-title" novalidate>
+          <div class="calc__head">
+            <h3 class="h3" id="calc-title">Примерная стоимость</h3>
+            <p class="calc__hint">Ориентировочный расчёт. Свободные даты и точную сумму подтвердим в WhatsApp.</p>
+          </div>
+          <div class="calc__grid">
+            <div class="field">
+              <label for="nights">Суток</label>
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="Меньше суток">−</button>
+                <input id="nights" name="nights" type="number" inputmode="numeric" min="1" max="14" value="1">
+                <button type="button" data-step="1" aria-label="Больше суток">+</button>
+              </div>
+            </div>
+            <p class="calc__rate">Тариф: <b data-rate>12 000 ₽</b> за сутки</p>
+          </div>
+          <div class="calc__result" aria-live="polite">
+            <p class="calc__label">Итого</p>
+            <output class="calc__total" data-total>12 000 ₽</output>
+            <ul class="calc__rows" data-rows></ul>
+          </div>
+          <p class="calc__prepay">Предоплата 50% при бронировании: <b data-prepay>6 000 ₽</b></p>
+        </form>
+
+        <!-- Условия бронирования -->
+        <ol class="terms">
+          <li class="reveal"><b>50%</b><p>Бронирование осуществляется с предоплатой 50% от стоимости.</p></li>
+          <li class="reveal"><b>отмена</b><p>При отмене бронирования предоплата не возвращается.</p></li>
+          <li class="reveal"><b>согласие</b><p>Оплачивая бронь, вы соглашаетесь с нашими условиями и правилами.</p></li>
+        </ol>
+        <p class="note">Все цены указаны в российских рублях.</p>
+      </div>
+    </section>
+
+    <!-- ================= 06 · ПРАВИЛА ================= -->
+    <section class="stage" id="rules" data-n="06" aria-labelledby="rules-title">
+      <span class="ghost" aria-hidden="true">06</span>
+      <div class="wrap">
+        <header class="stage__head">
+          <p class="tag"><span>06</span> Правила</p>
+          <h2 class="h2" id="rules-title" data-split>Дом для <em>спокойного</em> отдыха</h2>
+        </header>
+
+        <div class="duo duo--rules">
+          <article class="rulebox rulebox--no reveal">
+            <h3 class="h3">Запрещается</h3>
+            <ul class="crosses">
+              <li>курение</li>
+              <li>употребление алкоголя</li>
+              <li>ношение уличной обуви внутри</li>
+              <li>неправомерное использование имущества</li>
+            </ul>
+          </article>
+
+          <article class="rulebox rulebox--yes reveal">
+            <h3 class="h3">Важно знать</h3>
+            <ul class="checks">
+              <li>количество гостей не должно превышать согласованное число</li>
+              <li>в противном случае вы будете обязаны покинуть территорию без возврата оплаты</li>
+              <li>дом предназначен для спокойного отдыха</li>
+            </ul>
+            <p class="rulebox__thanks">Спасибо за понимание!</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 07 · ВЕРШИНА (КОНТАКТЫ) ================= -->
+    <section class="stage stage--top" id="top" data-n="07" aria-labelledby="top-title">
+      <span class="ghost" aria-hidden="true">07</span>
+      <div class="wrap">
+        <header class="stage__head">
+          <p class="tag"><span>07</span> Вершина</p>
+          <h2 class="h2" id="top-title" data-split>Вы <em>добрались</em></h2>
+        </header>
+
+        <div class="arrive">
+          <figure class="ph ph--wide reveal" data-slot="map"><figcaption>Карта и маршрут: добавим после уточнения адреса</figcaption></figure>
+
+          <aside class="address reveal">
+            <p class="tag tag--led"><span>●</span> Мы находимся</p>
+            <address>Верхний Чегем</address>
+            <!-- TODO: точный адрес / координаты / как добраться (хайлайт «📍» в Instagram) -->
+            <p class="address__note">Точный адрес и маршрут пришлём после уточнения брони.</p>
+
+            <div class="route-links">
+              <a class="btn btn--glow" href="https://wa.me/79386914447" data-wa="Здравствуйте! Хочу забронировать шале Etez Shale." target="_blank" rel="noopener" data-magnetic><span>Написать в WhatsApp</span></a>
+              <a class="btn btn--ghost" href="https://www.instagram.com/etez_shale/" target="_blank" rel="noopener" data-magnetic><span>Instagram @etez_shale</span></a>
+            </div>
+            <p class="coords">
+              <code id="phone">+7 938 691-44-47</code>
+              <button class="btn btn--small btn--ghost" type="button" data-copy="#phone">Копировать</button>
+            </p>
+          </aside>
+        </div>
+
+        <!-- Заявка: собирает сообщение и открывает WhatsApp (логика в script.js) -->
+        <form class="request reveal" data-request novalidate>
+          <h3 class="h3">Заявка в WhatsApp</h3>
+          <p class="request__hint">Заполните поля, мы соберём сообщение и откроем WhatsApp. Останется нажать «Отправить».</p>
+          <div class="request__grid">
+            <div class="field"><label for="r-name">Имя</label><input id="r-name" name="name" type="text" autocomplete="given-name" placeholder="Как к вам обращаться"></div>
+            <div class="field"><label for="r-in">Заезд</label><input id="r-in" name="in" type="date"></div>
+            <div class="field"><label for="r-out">Выезд</label><input id="r-out" name="out" type="date"></div>
+            <div class="field"><label for="r-guests">Гостей</label><input id="r-guests" name="guests" type="number" inputmode="numeric" min="1" max="20" value="2"></div>
+          </div>
+          <button class="btn btn--glow btn--wide" type="submit" data-magnetic><span>Собрать сообщение и открыть WhatsApp</span></button>
+          <p class="request__status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <a class="brand" href="#start" aria-label="В начало">
+        <svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 54 32 10l24 44"/><path d="M20 54 32 31l12 23"/><path d="M4 54h56"/>
+          <circle cx="32" cy="10" r="2.8" fill="var(--led)" stroke="none"/>
+        </svg>
+        <span class="brand__text"><b>etez</b><small>shale</small></span>
+      </a>
+      <p>Шале для отдыха · Верхний Чегем<br>
+        <a href="https://wa.me/79386914447" target="_blank" rel="noopener">WhatsApp</a> ·
+        <a href="https://www.instagram.com/etez_shale/" target="_blank" rel="noopener">@etez_shale</a>
+      </p>
+      <p class="footer__copy">© 2026 Etez Shale</p>
+    </div>
+  </footer>
+
+  <script src="scene.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
